@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lix API Player</title></head>
+<body style="margin:0;background:#000;color:#fff;font:16px sans-serif;display:grid;min-height:100vh;place-items:center">
+<main style="width:min(100%,960px);padding:16px;box-sizing:border-box">
+<h2>Leitor de demonstração Lix API</h2>
+<p>Esta página é apenas para diagnóstico. A aplicação ALXMOVIES deve usar o ExoPlayer nativo.</p>
+<video id="video" controls playsinline style="width:100%;background:#111"></video>
+<p id="status">Adicione ?url=URL_M3U8 para testar um endereço permitido.</p>
+</main>
+<script>
+const params=new URLSearchParams(location.search);const url=params.get('url');
+if(url){document.getElementById('video').src=url;document.getElementById('status').textContent='URL carregada no leitor do navegador.';}
+</script>
+</body></html>
