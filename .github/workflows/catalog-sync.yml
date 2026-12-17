@@ -1,0 +1,47 @@
+name: Lix Catalog Sync
+
+on:
+  workflow_dispatch:
+    inputs:
+      movie_limit:
+        description: 'Filmes a verificar neste lote (1-20)'
+        required: false
+        default: '12'
+      tv_limit:
+        description: 'Séries a verificar neste lote (1-5)'
+        required: false
+        default: '3'
+  schedule:
+    - cron: '23 */6 * * *'
+
+concurrency:
+  group: lix-catalog-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Validar configuração
+        env:
+          LIX_API_URL: ${{ secrets.LIX_API_URL }}
+          LIX_CRON_SECRET: ${{ secrets.LIX_CRON_SECRET }}
+        run: |
+          test -n "$LIX_API_URL" || (echo 'Falta o secret LIX_API_URL' && exit 1)
+          test -n "$LIX_CRON_SECRET" || (echo 'Falta o secret LIX_CRON_SECRET' && exit 1)
+      - name: Processar lote de catálogo
+        env:
+          LIX_API_URL: ${{ secrets.LIX_API_URL }}
+          LIX_CRON_SECRET: ${{ secrets.LIX_CRON_SECRET }}
+          MOVIE_LIMIT: ${{ inputs.movie_limit }}
+          TV_LIMIT: ${{ inputs.tv_limit }}
+        run: |
+          MOVIES="${MOVIE_LIMIT:-12}"
+          SERIES="${TV_LIMIT:-3}"
+          curl --fail-with-body --silent --show-error \
+            --max-time 1800 \
+            -X POST "$LIX_API_URL/api/admin/catalog/sync" \
+            -H "Content-Type: application/json" \
+            -H "X-Lix-Secret: $LIX_CRON_SECRET" \
+            -d "{\"movie_limit\":${MOVIES},\"tv_limit\":${SERIES}}"
